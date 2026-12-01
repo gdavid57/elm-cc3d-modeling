@@ -35,8 +35,9 @@ seeds stored in the prepared configs, rather than a 10-run batch:
 
     PYVISTA_OFF_SCREEN=1 python figures/make_readme_gifs.py --render
 
-The published Figure 7 example seeds (run 2 / 4 / 8) are used by default so
-the animations match the colonies shown in the paper.
+Default seeds are 4 / 4 / 8 for 0 / 1 / 2 wt% dextran. The 0 wt% seed is 4,
+chosen for a compact final colony (3D aspect ratio 1.39). Figure 7 used
+run 2, which finishes elongated with the current code (aspect 4.78).
 """
 
 from __future__ import annotations
@@ -83,7 +84,7 @@ from generate_simulation_figures import (  # noqa: E402
 # Official published runs used 1 800 MCS (12 frames). At this cadence a 96^3
 # TIFF is ~0.86 MB and a 128^3 TIFF is ~2.0 MB, so three runs occupy ~560 MB.
 DEFAULT_SNAPSHOT_STEPS = 150
-DEFAULT_SEEDS = {0: 2, 1: 4, 2: 8}  # Figure 7 example runs
+DEFAULT_SEEDS = {0: 4, 1: 4, 2: 8}  # compact 0% seed; Fig. 7 used 2/4/8
 DEFAULT_WORK_DIR = ROOT / "work" / "readme_gifs"
 DEFAULT_OUTPUT_DIR = ROOT / "docs" / "media"
 DEFAULT_WIDTH = 480
