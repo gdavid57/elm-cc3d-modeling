@@ -1,5 +1,11 @@
 # elm-cc3d-modeling
 
+| 0 wt% dextran | 1 wt% dextran | 2 wt% dextran |
+|:---:|:---:|:---:|
+| ![0 wt% dextran](docs/media/colony_gel_dextran_0.gif) | ![1 wt% dextran](docs/media/colony_gel_dextran_1.gif) | ![2 wt% dextran](docs/media/colony_gel_dextran_2.gif) |
+
+*One simulation per dextran condition with the published parameters (22 200 MCS, 1 MCS = 1 s). Opaque rods are bacteria; the translucent outline marks the neighbouring gel interface.*
+
 CompuCell3D (Cellular Potts) model of confined bacterial growth in
 LB-agarose-dextran gels, accompanying the paper:
 
@@ -36,16 +42,7 @@ $10^{-12}$ N (1 pN). Condition-specific values are:
 | 1 wt%   | 0.9   | 17         | 1.9e6          | 96^3    |
 | 2 wt%   | 0.5   | 18         | 6e7            | 128^3   |
 
-The animations below show one published-parameter simulation per condition
-($\lambda_{\mathrm{shape}} = 30$, thrust $10^{-12}$ N,
-22 200 MCS $\approx$ 6.2 h). Opaque rods are *E. coli*; the translucent
-outline marks the neighbouring gel interface. Time is indicated on each
-frame (1 MCS = 1 s).
-
-| 0 wt% dextran | 1 wt% dextran | 2 wt% dextran |
-|:---:|:---:|:---:|
-| ![0 wt% dextran](docs/media/colony_gel_dextran_0.gif) | ![1 wt% dextran](docs/media/colony_gel_dextran_1.gif) | ![2 wt% dextran](docs/media/colony_gel_dextran_2.gif) |
-
+The animations at the top of this page show one published-parameter simulation per condition.
 To regenerate them, write working configs with a denser snapshot interval,
 run one simulation per condition, then render:
 
