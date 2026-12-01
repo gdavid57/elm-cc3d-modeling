@@ -10,8 +10,8 @@ regenerate quantitative figures.
   medium. These values are derived experimental results.
 - `rheology/` -- Burgers / Zener fit tables used to plot Figure 2. Raw
   creep-recovery curves belong on FigShare (`data/raw/rheology/`).
-- `simulations/dextran_{0,1,2}/` -- aggregated metrics from the 10 official
-  confirmation runs (lambda_shape = 30). Per-run snapshot stacks are not
+- `simulations/dextran_{0,1,2}/` -- aggregated metrics from the published
+  simulation outputs. Per-run snapshot stacks are not
   included; unpack them from FigShare into the same folders if you need
   Figures 7-8 renderings or want to re-aggregate the results.
 

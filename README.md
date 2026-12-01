@@ -21,14 +21,14 @@ CompuCell3D 4.6.0.1 with two custom C++ plugins:
 - **BacteriaShapeBis** -- spherocylindrical shape constraint, elongation and
   division of rod-shaped cells, plus a small propulsive thrust.
 - **ZenerMedium** -- Zener (standard linear solid) viscoelastic response of
-  the surrounding gel. The reference volume \(V_{\mathrm{ref}}\) and the
+  the surrounding gel. The reference volume $V_{\mathrm{ref}}$ and the
   rheological moduli taken from creep-recovery fits control how strongly
   the medium resists colony expansion.
 
-Time mapping: 1 MCS = 1 s. Official confirmation runs last 22 200 MCS
+Time mapping: 1 MCS = 1 s. The published simulations last 22 200 MCS
 (snapshots every 1 800 MCS) and are repeated 10 times with different random
-seeds. Shared parameters are \(\lambda_{\mathrm{shape}} = 30\) and a thrust of
-\(1\times 10^{-12}\) N (1 pN). Condition-specific values are:
+seeds. Shared parameters are $\lambda_{\mathrm{shape}} = 30$ and a thrust of
+$10^{-12}$ N (1 pN). Condition-specific values are:
 
 | Dextran | omega | L (voxels) | V_ref (voxels) | lattice |
 |---------|-------|------------|----------------|---------|
@@ -159,7 +159,7 @@ The microscopy metric scripts under `analysis/` likewise read
   aggregated official simulation CSVs (except the large
   `approximation_time_series_all.csv` files).
 - **FigShare, DOI to come:** raw confocal images, raw rheology CSVs, and
-  the official lambda_shape = 30 confirmation snapshots (10 runs x 3 conditions).
+  the published simulation outputs.
 
 See `data/raw/README.md` for the unpack layout.
 

@@ -1,6 +1,6 @@
 # Simulation configs
 
-`published/lambda_shape_30/` is the official confirmation set used in the paper
+`published/lambda_shape_30/` is the parameter set of the published simulations
 (lambda_shape = 30, thrust = 1e-12 N, 10 stochastic runs, 22200 MCS).
 
 - 0 wt% dextran: V_ref = 1.2e6, omega = 1.7, L = 15, lattice 96^3
