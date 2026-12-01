@@ -36,6 +36,25 @@ $10^{-12}$ N (1 pN). Condition-specific values are:
 | 1 wt%   | 0.9   | 17         | 1.9e6          | 96^3    |
 | 2 wt%   | 0.5   | 18         | 6e7            | 128^3   |
 
+The animations below show one published-parameter simulation per condition
+($\lambda_{\mathrm{shape}} = 30$, thrust $10^{-12}$ N,
+22 200 MCS $\approx$ 6.2 h). Opaque rods are *E. coli*; the translucent
+outline marks the neighbouring gel interface. Time is indicated on each
+frame (1 MCS = 1 s).
+
+| 0 wt% dextran | 1 wt% dextran | 2 wt% dextran |
+|:---:|:---:|:---:|
+| ![0 wt% dextran](docs/media/colony_gel_dextran_0.gif) | ![1 wt% dextran](docs/media/colony_gel_dextran_1.gif) | ![2 wt% dextran](docs/media/colony_gel_dextran_2.gif) |
+
+To regenerate them, write working configs with a denser snapshot interval,
+run one simulation per condition, then render:
+
+```bash
+python figures/make_readme_gifs.py --prepare-configs
+# run the three simulations (see the script's docstring), then:
+PYVISTA_OFF_SCREEN=1 python figures/make_readme_gifs.py --render
+```
+
 ## Repository layout
 
 ```
@@ -43,7 +62,8 @@ model/          Simulation entry points and published plugin sources
 configs/        Official default_config.json files (lambda_shape = 30)
 docker/         Dockerfile for the cellmatmod:cc3d4.6 image and launch scripts
 analysis/       Microscopy, solidity, distance and rheology analysis
-figures/        Scripts that regenerate the paper and SI figures
+figures/        Scripts that regenerate the paper and SI figures, plus README GIFs
+docs/media/     Animated 3D renders of colony-gel evolution (README)
 environment/    Conda environment files
 data/derived/   Small aggregated CSVs tracked in git
 data/raw/       Placeholders for the FigShare archive (gitignored)
@@ -75,9 +95,9 @@ the Terms of Service of its default channels (`conda tos accept ...`);
 Miniforge or micromamba avoid this, since the environment only uses
 conda-forge.
 
-**Headless Linux machines.** Figures 7, S2C-S4C, S2D-S4D and the Figure 6C
-render use off-screen PyVista/VTK rendering, which needs an OpenGL
-implementation. On a server without a display or GPU, install Mesa in the
+**Headless Linux machines.** Figures 7, S2C-S4C, S2D-S4D, the Figure 6C
+render and the README GIFs use off-screen PyVista/VTK rendering, which
+needs an OpenGL implementation. On a server without a display or GPU, install Mesa in the
 environment and select its surfaceless EGL backend before running them:
 
 ```bash
