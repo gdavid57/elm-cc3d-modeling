@@ -1,0 +1,43 @@
+{
+  "simulation_params": {
+    "number_of_processors": 1,
+    "debug_output_frequency": 10,
+    "potts_dimensions": {
+      "x": 96,
+      "y": 96,
+      "z": 96
+    },
+    "potts_steps": 22200,
+    "potts_temperature": 1.0,
+    "neighbor_order": 1,
+    "bacteria_rotation_criterion": 5000,
+    "bacteria_rotation_amplitude": 0.9,
+    "e_coli_thrust_force": 1e-12,
+    "bacteria_lambda_shape": 30.0,
+    "allow_backward": false,
+    "gel_lambda_perm": 4740,
+    "gel_lambda_trans": 5481,
+    "zener_reference_volume": 1900000.0,
+    "zener_tau_ret": 433.0
+  },
+  "initial_layout_params": {
+    "frequency": 1,
+    "n_cells": 1
+  },
+  "growth_steppable_params": {
+    "frequency": 1,
+    "initial_major_length": 17,
+    "minor_length": 10.0,
+    "bacteria_modulus": 1000000.0,
+    "group_data_path": "data/derived/microscopy/group_analysis/group_metrics.csv",
+    "distance_data_path": "data/derived/microscopy/group_analysis/group_distance_distributions.csv",
+    "bacteria_data_path": "data/derived/microscopy/cell_analysis/cell_metrics.csv",
+    "dextran_concentration": 1,
+    "outputdir": "snapshots/",
+    "snapshot_steps": 1800,
+    "tracking_plot": false
+  },
+  "mitosis_steppable_params": {
+    "frequency": 1
+  }
+}

@@ -1,0 +1,104 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+
+\title{Modeling an Elastic Constraint for Colony Growth in CompuCell3D}
+\author{Summary Document}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Context and Objective}
+
+The goal is to simulate the growth of a bacterial colony within an elastic gel. Physically, the gel opposes this growth in two ways: it resists compression (change in volume) and deformation (change in shape). We aim to translate this physical reality into an energy term, or Hamiltonian ($\mathcal{H}$), for the Cellular Potts Model used by CompuCell3D.
+
+The objective is to develop a model that penalizes the volume growth of the colony, simulating the gel's resistance to compression, and also penalizes non-isotropic shapes, such as elongated forms, to simulate the gel's resistance to non-uniform stretching. The model must also be robust and insensitive to simulation grid artifacts, particularly the colony's orientation. Finally, it must be possible to implement it efficiently within the CompuCell3D calculation loop, which is based on the local energy change ($\Delta \mathcal{H}$).
+
+\section{Chosen Method: Global Approach via Gyration Tensor}
+
+After considering several approaches, we have selected a global method based on the colony's gyration tensor. A global approach allows for the definition of an energy based on the overall shape and size of the colony, which is conceptually simple and avoids the need to manage a complex strain field throughout the entire gel. The gyration tensor is used because this mathematical tool describes the spatial distribution of an object's pixels. By diagonalizing it, we can extract the intrinsic dimensions of the colony, its proper "length," "width," and "height," regardless of its orientation on the grid. This solves the major issue of orientation sensitivity that a simpler method, like the bounding box approach, would have. The gyration tensor thus provides an objective and robust measure of the colony's shape.
+
+\section{Theoretical Foundations and Model Approximations}
+
+\subsection{Linear Elasticity Paradigm}
+Our model is developed within the framework of linear elasticity, which is valid for small strains. This paradigm posits a direct proportional relationship between stress (internal force per unit area, $\sigma$) and strain (relative shape change, $\epsilon$). This is the generalization of Hooke's Law.
+
+For the volumetric strain of interest, this relationship is written as:
+\[ p = -K \cdot \theta \]
+Here, $p$ is the hydrostatic pressure exerted by the gel, $K$ is the bulk modulus of the gel (in Pascals), an intrinsic material property measuring its resistance to a volume change, and $\theta$ is the dimensionless volumetric strain, defined as $\Delta V / V$. The negative sign indicates that an expansion ($\theta > 0$) generates a restoring compressive pressure in the material.
+
+\subsection{Volumetric Strain Energy}
+The elastic energy stored per unit volume (energy density, $u_e$) due to this compression is:
+\[ u_e = \frac{1}{2} K \theta^2 \]
+The total elastic energy $\mathcal{H}$ in the system is the integral of this density over the entire reference volume of the gel, $V_{\text{ref}}$. Assuming an average and uniform strain $\theta_{\text{global}}$ throughout the gel, the total energy is:
+\[ \mathcal{H}_{\text{theoretical}} = u_e \cdot V_{\text{ref}} = \frac{1}{2} K (\theta_{\text{global}})^2 V_{\text{ref}} \]
+
+\subsection{The Key Approximation: From Gyration Volume to Global Strain}
+Since calculating the local strain field $\theta(\mathbf{x})$ is highly complex, we make a major approximation to estimate the global strain $\theta_{\text{global}}$. First, it is crucial to distinguish between two volumes: $V_{\text{colony}}$, the actual volume of the colony (pixel count) representing the amount of bacterial matter, and $V_{\text{deformed}}$, the volume of the gel that is effectively deformed by the colony's presence. We then posit that the deformed gel volume is approximated by the volume of the ellipsoid whose shape is described by the colony's gyration tensor; we call this volume $V_{\text{gyration}}$. This approximation is key to the model because it allows us to bypass more complex approaches that are based on calculating a displacement field. It also captures the geometry of the colony; for the same amount of matter ($V_{\text{colony}}$), an elongated, non-compact colony will have a much larger gyration volume than a compact colony ($V_{\text{gyration}} > V_{\text{colony}}$), thus inducing a larger strain and a higher energy cost. Based on this, we define the global volumetric strain as the ratio of the gyration volume to the reference volume of the gel:
+\[ \theta_{\text{global}} \approx \frac{V_{\text{gyration}}}{V_{\text{ref}}} \]
+
+\subsection{Note on Small Strain Approximation}
+The initial version of this model was based on a small strain approximation, where the global strain was defined as the sum of the principal strains, $\theta_{\text{global}} \approx \sum_i \epsilon_i$. This approximation, derived from continuum mechanics, is valid when $\epsilon_i \ll 1$. It links the volumetric strain to the trace of the strain tensor ($\theta = \text{Tr}(\boldsymbol{\epsilon}) = \sum_i \epsilon_i$). While geometrically robust, it is a linearization. The current model directly uses the gyration volume, which is not limited to small deformations.
+
+\section{Formulation of the Elastic Energy}
+We formulate a unified energy term that integrates both resistance to volume and shape changes. Substituting our definition of global strain into the theoretical energy equation gives the total elastic energy:
+\[ \mathcal{H}_{\text{elastic}} = \frac{1}{2} K (\theta_{\text{global}})^2 V_{\text{ref}} = \frac{1}{2} K \left(\frac{V_{\text{gyration}}}{V_{\text{ref}}}\right)^2 V_{\text{ref}} = \frac{K}{2} \frac{V_{\text{gyration}}^2}{V_{\text{ref}}} \]
+Replacing the physical bulk modulus $K$ with our model parameter $\lambda_{\text{elastic}}$, we get:
+\[ \mathcal{H}_{\text{elastic}} = \frac{\lambda_{\text{elastic}}}{2} \frac{V_{\text{gyration}}^2}{V_{\text{ref}}} \]
+The term $\lambda_{\text{elastic}}$ is our model parameter, which has units of an elasticity modulus and is directly comparable to the physical bulk modulus $K$. The term $V_{\text{ref}}$ is the reference volume (in 3D) or area (in 2D) of the gel. Finally, $V_{\text{gyration}}$ is the volume of the ellipsoid calculated from the gyration tensor, and its value is sensitive to both the size and shape of the colony.
+
+\section{Detailed Technical Implementation}
+The key to implementation is the efficient calculation of the energy change $\Delta \mathcal{H} = \mathcal{H}_{\text{final}} - \mathcal{H}_{\text{initial}}$ during a pixel flip.
+
+\subsection{3D Case (x, y, z)}
+For the 3D case, the implementation proceeds as follows. First, the plugin must maintain 10 values in memory for the colony: $N, \sum x_i, \sum y_i, \sum z_i, \sum x_i^2, \sum y_i^2, \sum z_i^2, \sum x_i y_i, \sum x_i z_i, \sum y_i z_i$. From these sums, the 3x3 gyration tensor matrix ($G$) is constructed, where, for example, $G_{xx} = (\sum x_i^2)/N - ((\sum x_i)/N)^2$. This matrix is then diagonalized to find its three eigenvalues ($\lambda_{v1}, \lambda_{v2}, \lambda_{v3}$). These eigenvalues are used to calculate the gyration volume. For a uniform distribution of points in an ellipsoid, the eigenvalues are related to the semi-axes ($a_1, a_2, a_3$) by $\lambda_{vi} = a_i^2 / 4$. The radii of gyration calculated by the plugin are $R_i = \sqrt{\lambda_{vi}} = a_i / 2$. The volume of the ellipsoid is therefore:
+\[ V_{\text{gyration}} = \frac{4}{3}\pi a_1 a_2 a_3 = \frac{4}{3}\pi (2R_1)(2R_2)(2R_3) = \frac{32}{3}\pi R_1 R_2 R_3 \]
+Finally, this volume is used to calculate the energy:
+\[ \mathcal{H}_{\text{elastic}} = \frac{\lambda_{\text{elastic}}}{2} \frac{V_{\text{gyration}}^2}{V_{\text{ref}}} \]
+
+\subsection{2D Case (x, y plane)}
+In the 2D case (x,y plane), the process is similar. Only 6 values need to be maintained in memory: $N, \sum x_i, \sum y_i, \sum x_i^2, \sum y_i^2, \sum x_i y_i$. From these, the 2x2 gyration tensor is constructed. The two eigenvalues ($\lambda_{v1}, \lambda_{v2}$) are found via a simple analytical formula:
+\[ \lambda_{v1, v2} = \frac{1}{2} \left( (G_{xx}+G_{yy}) \pm \sqrt{(G_{xx}-G_{yy})^2 + 4 G_{xy}^2} \right) \]
+The gyration area is then calculated. Similarly to the 3D case, for a 2D ellipse, the relation is $R_i = \sqrt{\lambda_{vi}} = a_i/2$. The area of the ellipse is thus:
+\[ A_{\text{gyration}} = \pi a_1 a_2 = \pi (2R_1)(2R_2) = 4\pi R_1 R_2 \]
+In 2D, the energy is formulated with a reference area $A_{\text{ref}}$:
+\[ \mathcal{H}_{\text{elastic}} = \frac{\lambda_{\text{elastic}}}{2} \frac{A_{\text{gyration}}^2}{A_{\text{ref}}} \]
+
+\subsection{Summary of $\Delta \mathcal{H}$ Calculation}
+For both cases, the procedure to calculate the energy change $\Delta\mathcal{H}$ for a pixel flip involves first calculating the initial energy, $\mathcal{H}_{\text{initial}}$, using the current sums. Next, the flip is hypothesized by updating the sums (adding or subtracting the pixel's contribution), and the final energy, $\mathcal{H}_{\text{final}}$, is calculated using these updated sums. The change in energy is then simply $\Delta \mathcal{H} = \mathcal{H}_{\text{final}} - \mathcal{H}_{\text{initial}}$.
+
+\section{Maxwell Relaxation}
+
+To advance from a purely elastic model to a more realistic viscoelastic one, we introduce the principles of Maxwell relaxation. This framework extends the existing model by incorporating a time-dependent viscous component, which allows for the dissipation of stored elastic energy. The physical representation of a Maxwell model is an elastic spring and a viscous dashpot connected in series.
+
+The cornerstone of this approach is the decomposition of the total strain. The global strain, $\theta_{global}$, is considered the sum of a purely elastic strain component, $\theta_e$, and a viscous, relaxing strain component, $\theta_{relax}$. This relationship is expressed as $\theta_{global}(t) = \theta_e(t) + \theta_{relax}(t)$.
+
+In this composite system, potential energy is stored exclusively within the elastic component. The Hamiltonian of the system is therefore formulated as a function of the elastic strain alone. This modifies the original energy expression to become the energy of the Maxwell model, $\mathcal{H}_{Maxwell}$. The formulation is a direct analogue to the elastic energy, where the total strain is replaced by the elastic strain component.
+
+$$ \mathcal{H}_{Maxwell} = \frac{\lambda_{elastic}}{2} V_{ref} (\theta_e)^2 = \frac{\lambda_{elastic}}{2} V_{ref} (\theta_{global} - \theta_{relax})^2 $$
+
+The dynamics of the system are governed by the evolution of the viscous strain, $\theta_{relax}$. This evolution follows a first-order linear ordinary differential equation, which dictates that the viscous strain relaxes towards the global strain over a characteristic time. This relaxation time is denoted as $\tau_r$. The governing equation is:
+
+$$ \tau_r \frac{d\theta_{relax}}{dt} + \theta_{relax}(t) = \theta_{global}(t) $$
+
+This equation ensures that if the global strain is held constant, the viscous strain component will exponentially approach it, causing the elastic strain $\theta_e$ and thus the stored energy to decay to zero. The state of the system is consequently dependent not only on its instantaneous configuration but also on its history, as encapsulated by the state variable $\theta_{relax}$.
+
+\section{Implementation}
+
+The implementation of the Maxwell relaxation model within the CompuCell3D framework involves a clear separation of responsibilities between the XML configuration, the C++ core plugins, and the Python scripting layer. This architecture leverages the performance of C++ for intensive calculations and the flexibility of Python for managing the model's state dynamics.
+
+The new physical parameter of the model, the relaxation time $\tau_r$, is defined by the user in the main XML configuration file. At the start of the simulation, the CompuCell3D C++ core parses this XML file and passes the value of $\tau_r$ to the relevant C++ energy function plugins and makes it accessible to the Python environment. This ensures that $\tau_r$ is treated as a static parameter for the duration of the simulation.
+
+The time-dependent evolution of the state variable $\theta_{relax}$ is handled by the Python API. A Python steppable is responsible for integrating the governing differential equation for $\theta_{relax}$ over discrete time steps. At each Monte Carlo Step, the Python script retrieves the current global strain, $\theta_{global}$, from the geometry computed by the C++ plugin. Using the value of $\tau_r$, it calculates the updated value of $\theta_{relax}$ for the next step using a discretized scheme, such as the forward Euler method:
+
+$$ \theta_{relax}(t+\Delta t) \approx \theta_{relax}(t) + \frac{\Delta t}{\tau_r} \left( \theta_{global}(t) - \theta_{relax}(t) \right) $$
+
+This updated value of $\theta_{relax}$ is then passed from the Python steppable to the C++ energy function plugin. For the thousands of $\Delta\mathcal{H}$ calculations that occur within a single Monte Carlo Step, the C++ plugin treats this value of $\theta_{relax}$ as a constant. This division of labor is efficient, as the complex, step-wise logic is handled once per step in Python, while the highly repetitive and performance-critical energy calculations are executed in native C++. The simulation loop therefore proceeds by updating the relaxed strain state in Python and then using that state to evaluate local energy changes in C++.
+
+\end{document}

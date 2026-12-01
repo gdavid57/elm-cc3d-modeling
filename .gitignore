@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# Secrets and keys (never commit)
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.ppk
+.env
+.env.*
+
+# Backups and temps
+*.bak
+*.bak_*
+*.tmp
+*.log
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Simulation and analysis outputs
+work/
+figures/output/
+*.tif
+*.tiff
+*.vtk
+*.vti
+*.vtu
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.zip
+
+# Raw / heavy data (see data/raw/README.md and FigShare)
+data/raw/**
+!data/raw/README.md
+data/derived/simulations/*/run_*/
+data/derived/simulations/*/snapshots/
+data/derived/simulations/**/*.tif
+data/derived/simulations/**/*.tiff
+data/derived/simulations/**/*.vtk

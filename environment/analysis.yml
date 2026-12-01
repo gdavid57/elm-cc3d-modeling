@@ -1,0 +1,13 @@
+# Lighter conda environment for analysis and figure generation (no CC3D build).
+name: elm-cc3d-analysis
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - scikit-image
+  - pyvista
+  - vtk

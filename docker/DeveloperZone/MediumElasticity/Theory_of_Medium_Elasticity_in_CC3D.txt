@@ -1,0 +1,282 @@
+Modeling an Elastic Constraint for Colony Growth in
+CompuCell3D
+Summary Document
+July 27, 2025
+
+1
+
+Context and Objective
+
+The goal is to simulate the growth of a bacterial colony within an elastic gel. Physically, the
+gel opposes this growth in two ways: it resists compression (change in volume) and deformation
+(change in shape). We aim to translate this physical reality into an energy term, or Hamiltonian
+(H), for the Cellular Potts Model used by CompuCell3D.
+The objective is to develop a model that:
+• Penalizes the volume growth of the colony, simulating the gel’s resistance to compression.
+• Penalizes non-isotropic shapes (elongated forms), simulating the gel’s resistance to
+non-uniform stretching.
+• Is robust and insensitive to simulation grid artifacts, particularly the colony’s orientation.
+• Can be implemented efficiently within the CompuCell3D calculation loop, which is
+based on the local energy change (∆H).
+
+2
+
+Chosen Method: Global Approach via Gyration Tensor
+
+After considering several approaches, we have selected a global method based on the colony’s
+gyration tensor.
+• Why a global approach? It allows defining an energy based on the overall shape and
+size of the colony, which is conceptually simple and avoids managing a complex strain field
+throughout the entire gel.
+• Why the gyration tensor? This mathematical tool describes the spatial distribution of
+an object’s pixels. By diagonalizing it, we can extract the intrinsic dimensions of the
+colony (its proper "length," "width," and "height"), regardless of its orientation on the
+grid. This solves the major issue of orientation sensitivity that a simpler method, like the
+bounding box approach, would have.
+The gyration tensor thus provides an objective and robust measure of the colony’s shape.
+
+3
+
+Theoretical Foundations and Model Approximations
+
+3.1
+
+Linear Elasticity Paradigm
+
+Our model is developed within the framework of linear elasticity, valid for small strains.
+This paradigm posits a direct proportional relationship between stress (internal force per unit
+area, σ) and strain (relative shape change, ϵ). This is the generalization of Hooke’s Law.
+1
+
+For the volumetric strain of interest, this relationship is written as:
+p = −K · θ
+• p is the hydrostatic pressure exerted by the gel.
+• K is the bulk modulus of the gel (in Pascals), an intrinsic material property measuring
+its resistance to a volume change.
+• θ is the dimensionless volumetric strain, defined as ∆V /V .
+The negative sign indicates that an expansion (θ > 0) generates a restoring compressive pressure
+in the material.
+
+3.2
+
+Volumetric Strain Energy
+
+The elastic energy stored per unit volume (energy density, ue ) due to this compression is:
+1
+ue = Kθ2
+2
+The total elastic energy H in the system is the integral of this density over the entire reference
+volume of the gel, Vref . Assuming an average and uniform strain θglobal throughout the gel, the
+total energy is:
+1
+Htheoretical = ue · Vref = K(θglobal )2 Vref
+2
+
+3.3
+
+The Key Approximation: From Gyration Volume to Global Strain
+
+Since calculating the local strain field θ(x) is highly complex, we make a major approximation
+to estimate the global strain θglobal .
+1. Distinction of Volumes: It is crucial to distinguish between two volumes:
+• Vcolony : The actual volume of the colony (pixel count), representing the amount of
+bacterial matter.
+• Vdeformed : The volume of the gel that is effectively deformed by the colony’s presence.
+2. The Approximation: We posit that the deformed gel volume is approximated by the
+volume of the ellipsoid defined by the colony’s radii of gyration: Vdeformed ≈ Vgyration =
+4
+3 πR1 R2 R3 . This approximation is key to the model:
+• It allows us to bypass more complex approaches based on calculating a displacement
+field.
+• It captures geometry: for the same amount of matter (Vcolony ), an elongated, noncompact colony will have a much larger gyration volume than a compact colony
+(Vgyration > Vcolony ), thus inducing a larger strain and a higher energy cost.
+3. Link to Analytical Calculations: This approach allows us to connect the model to a
+simple volumetric strain, θglobal ≈ Vgyration /Vref , which is useful for analytical calculations
+and estimations.
+
+2
+
+3.4
+
+Link Between Volumetric and Principal Strains
+
+In continuum mechanics, for small strains, the local volumetric strain θ is given by the trace of
+the strain tensor ϵ:
+θ = Tr(ϵ) = ϵxx + ϵyy + ϵzz
+A fundamental property of tensors is that their trace is an invariant: its value is the same regardless of the coordinate system. In particular, it is equal to the sum of the tensor’s eigenvalues
+(the principal strains ϵ1 , ϵ2 , ϵ3 ):
+θ = ϵ1 + ϵ2 + ϵ3
+In our model, we assume that this local relationship can
+P be applied to our global system. We
+therefore use the sum of our global principal strains,
+ϵi , as a direct and geometrically
+P
+robust approximation of the global volumetric strain θglobal . This justifies using ( ϵi )2
+in our energy term, in direct analogy with the theoretical formula 12 K(θglobal )2 Vref .
+
+3.5
+
+Derivation of the Volumetric Strain Approximation
+
+P
+To justify the approximation θ ≈ ϵi , let’s consider a cubic reference volume with side L0 and
+volume V0 = L30 . Under strain, its sides stretch to new lengths L1 , L2 , L3 along the principal
+axes.
+1. Definition of principal strains:
+ϵ1 =
+
+L1 − L0
+=⇒ L1 = L0 (1 + ϵ1 )
+L0
+
+(and similarly for ϵ2 , ϵ3 ).
+2. Calculation of the final volume:
+Vfinal = L1 L2 L3 = L30 (1 + ϵ1 )(1 + ϵ2 )(1 + ϵ3 )
+Expanding this gives:
+Vfinal = V0 (1 + ϵ1 + ϵ2 + ϵ3 + ϵ1 ϵ2 + ϵ1 ϵ3 + ϵ2 ϵ3 + ϵ1 ϵ2 ϵ3 )
+3. Exact volumetric strain:
+θ=
+
+Vfinal − V0
+= ϵ1 + ϵ2 + ϵ3 + (higher-order terms)
+V0
+
+4. Small-strain hypothesis: If strains are small (ϵi ≪ 1), the products of these strains
+(ϵ1 ϵ2 , etc.) are negligible compared to the linear terms.
+5. Final approximation:
+θ ≈ ϵ1 + ϵ2 + ϵ3
+This derivation validates using the sum of principal strains as a direct approximation of the
+global volumetric strain.
+
+3
+
+4
+
+Formulation of the Elastic Energy
+
+We formulate a unified energy term that integrates both resistance to volume and shape changes.
+The total elastic energy is defined as:
+!2
+X
+λelastic
+Helastic =
+Vref
+ϵi
+2
+i
+
+Where:
+• λelastic is our model parameter, which has units of an elasticity modulus and is directly
+comparable to the physical bulk modulus K.
+• Vref is the reference volume (in 3D) or area (in 2D) of the gel.
+• ϵi are the global principal strains, calculated from the gyration tensor. The sum
+serves as an approximation of the global strain, sensitive to both size and shape.
+
+5
+
+P
+
+ϵi
+
+Detailed Technical Implementation
+
+The key to implementation is the efficient calculation of the energy change ∆H = Hfinal −Hinitial
+during a pixel flip.
+
+5.1
+
+3D Case (x, y, z)
+
+1. Sums to maintain: The plugin must keep 10 values in memory for the colony: N,
+
+P
+
+xi ,
+
+P
+
+2. Gyration Tensor (G)
+P Calculation:
+P Construct the 3x3 matrix of G from these sums.
+For example, Gxx = ( x2i )/N − (( xi )/N )2 .
+3. Diagonalization: Diagonalize G to find its three eigenvalues (λv1 , λv2 , λv3 ).
+4. Strain Calculation (ϵi ):
+√
+• Radii of gyration: Ri = λvi .
+• Reference length: L0 = (Lx0 · Ly0 · Lz0 )1/3 .
+Ri
+• Principal strains: ϵi = L
+.
+0
+2
+5. Energy Calculation: Helastic = λelastic
+2 Vgel_initial (ϵ1 + ϵ2 + ϵ3 ) .
+
+5.2
+
+2D Case (x, y plane)
+
+1. Sums to maintain: Only 6 values are needed: N,
+
+P
+
+xi ,
+
+P
+
+yi ,
+
+P
+
+x2i ,
+
+P 2 P
+yi , x i yi .
+
+2. Gyration Tensor (G) Calculation: Construct the 2x2 matrix.
+3. Diagonalization: The two eigenvalues (λv1 , λv2 ) are found via a simple analytical formula:
+q
+
+1
+λv1,v2 =
+(Gxx + Gyy ) ± (Gxx − Gyy )2 + 4G2xy
+2
+4. Strain Calculation (ϵi ):
+√
+√
+• Radii of gyration: R1 = λv1 , R2 = λv2 .
+p
+• Reference length: L0 = Lx0 · Ly0 .
+R2
+1
+• Principal strains: ϵ1 = R
+L0 , ϵ2 = L0 .
+2
+5. Energy Calculation: Helastic = λelastic
+2 Agel_initial (ϵ1 + ϵ2 ) .
+
+4
+
+yi ,
+
+P
+
+zi ,
+
+P
+
+x2i
+
+5.3
+
+Summary of ∆H Calculation
+
+For both cases, the procedure to calculate ∆H for a pixel flip is:
+1. Calculate Hinitial using the current sums.
+2. Hypothesize the flip by updating the sums (adding or subtracting the pixel’s contribution).
+3. Calculate Hfinal using the updated sums.
+4. ∆H = Hfinal − Hinitial .
+
+5
+
+
