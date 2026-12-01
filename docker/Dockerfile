@@ -27,13 +27,17 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # Download Miniconda and install
+# The user needs to own /opt/conda to manage packages. The chown runs in the
+# same layer as the install: a separate 'RUN chown -R' would copy every file
+# into a new layer, which takes very long on slow disks and doubles the size.
+# /src-cc3d and the Developer Zone build dir are created here so that
+# cc3duser can write to them with both the classic builder and BuildKit.
 RUN wget --quiet https://repo.anaconda.com/miniconda/Miniconda3-py310_25.7.0-2-Linux-x86_64.sh -O miniconda.sh \
     && /bin/bash miniconda.sh -b -p $MINICONDA_PATH \
-    && rm miniconda.sh
-
-# Set file permissions for the new user
-# The user needs to own the /opt/conda directory to manage packages
-RUN chown -R cc3duser:cc3duser $MINICONDA_PATH
+    && rm miniconda.sh \
+    && chown -R cc3duser:cc3duser $MINICONDA_PATH \
+    && mkdir -p /src-cc3d/CompuCell3D_dev_zone_build \
+    && chown -R cc3duser:cc3duser /src-cc3d
 
 # Use the new user for all subsequent commands
 USER cc3duser
