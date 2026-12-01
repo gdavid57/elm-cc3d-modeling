@@ -14,6 +14,7 @@ Inside Docker:
 
 ```bash
 docker run --rm -v "$PWD":/script_cc3d -w /script_cc3d cellmatmod:cc3d4.6 \
+  conda run --no-capture-output -n cc3d_compile \
   python examples/simulate_bacteria_reorientation_demo.py simulate --output-dir work/reorientation
 ```
 

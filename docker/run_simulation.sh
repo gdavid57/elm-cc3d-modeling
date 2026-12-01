@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# Run N confirmation simulations inside the cellmatmod:cc3d4.6 image.
+# Run N simulations inside the cellmatmod:cc3d4.6 image.
 #
 # Usage:
 #   docker/run_simulation.sh <config.json> [num_runs] [jobs]
@@ -32,4 +32,5 @@ docker run --rm \
   -v "$ROOT":/script_cc3d \
   -w /script_cc3d \
   cellmatmod:cc3d4.6 \
+  conda run --no-capture-output -n cc3d_compile \
   python model/batch_run.py "$CONFIG_IN" -n "$NUM_RUNS" -j "$JOBS" --single-thread-libs
