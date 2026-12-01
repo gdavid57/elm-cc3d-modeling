@@ -59,3 +59,9 @@ data/derived/simulations/*/snapshots/
 data/derived/simulations/**/*.tif
 data/derived/simulations/**/*.tiff
 data/derived/simulations/**/*.vtk
+
+# Files that come with the FigShare archives when unpacked at the repo root
+/FILELIST.txt
+data/derived/simulations/FIGSHARE_README.md
+data/derived/simulations/*/default_config.json
+data/derived/simulations/*/approximation_time_series_all.csv
