@@ -105,6 +105,13 @@ Each run is seeded with its run index. Aggregated CSVs are written next to
 the copied config (`metrics_time_series_mean.csv`,
 `distance_distributions_mean.csv`, and related files).
 
+To plot a new batch run against the experimental data, add `--plot` to the
+`batch_run.py` command, or run
+`python figures/generate_simulation_sm_plots.py work/dextran_0/default_config.json`
+afterwards. When the config sits next to its own aggregated CSVs, the plots
+are written to `work/dextran_0/figures/`; with a published config they use
+the tracked results and go to `figures/output/si/`.
+
 Without Docker, from an environment where the custom CC3D plugins are
 installed:
 

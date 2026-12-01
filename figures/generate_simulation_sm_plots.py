@@ -231,12 +231,19 @@ def plot_aggregated(config_path: str, render_3d: bool = True, num_runs: int = No
     derived_dir = os.path.join(
         project_root, 'data', 'derived', 'simulations', f'dextran_{dextran_concentration}'
     )
-    # Prefer tracked derived CSVs (and FigShare snapshots unpacked beside them).
-    base_dir = derived_dir if os.path.isdir(derived_dir) else config_dir
-
-    figures_dir = os.path.join(
-        project_root, 'figures', 'output', 'si', f'dextran_{dextran_concentration}'
-    )
+    # A config that sits next to its own aggregated CSVs (e.g. a new batch run
+    # under work/) is analysed in place, with figures written beside it.
+    # Published configs (configs/published/...) have no CSVs next to them and
+    # fall back to the tracked derived CSVs and FigShare snapshots.
+    own_results = os.path.exists(os.path.join(config_dir, 'metrics_time_series_mean.csv'))
+    if own_results and os.path.abspath(config_dir) != os.path.abspath(derived_dir):
+        base_dir = config_dir
+        figures_dir = os.path.join(config_dir, 'figures')
+    else:
+        base_dir = derived_dir if os.path.isdir(derived_dir) else config_dir
+        figures_dir = os.path.join(
+            project_root, 'figures', 'output', 'si', f'dextran_{dextran_concentration}'
+        )
     os.makedirs(figures_dir, exist_ok=True)
 
     group_data_path = _resolve_against_repo(
