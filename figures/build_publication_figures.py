@@ -130,6 +130,11 @@ def build_figures() -> None:
         plt.close(fig)
         print(f"[OK] Figure{fig_name} -> {SI_OUT}")
 
+    print("\nStep 5b: Generating Figure S2 (strain regime of the creep experiments)...")
+    from generate_rheology_sm_plots import main as run_rheology_sm_plots
+    run_rheology_sm_plots()
+    _copy_pair(RHE_DIR, "FigureS2", SI_OUT, "FigureS2")
+
     print("\nStep 6: Copying simulation SI figures if present...")
     sm_copies = [
         ("dextran_0/final_3d_renders_combined.pdf", "FigureS2D.pdf"),
