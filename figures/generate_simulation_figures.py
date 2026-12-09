@@ -151,7 +151,9 @@ FIGURE3_IMAGE_SELECTION = {
             "run": 8,
             "snapshot_mcs": 21600,
             "snapshot_file": None,
-            "view": {"azimuth": 120, "elevation": 10, "roll": 0, "flip_vertical": True},
+            # 9 Dec 2026: flip_vertical switched True -> False to turn the
+            # 2 wt% simulation example upside down (top-bottom mirror).
+            "view": {"azimuth": 120, "elevation": 10, "roll": 0, "flip_vertical": False},
         },
     },
 }
