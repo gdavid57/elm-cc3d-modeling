@@ -103,14 +103,13 @@ FIGURE3_IMAGE_SELECTION = {
             "view": {"camera_position": "yz", "zoom": 1.4},
         },
         "sim": {
-            # Fig. 7v2 (30 Nov 2026): best typical-range visual pair, not the median run.
-            # exp sample_2 g8 sol 0.694 (near exp mean 0.672); sim run 2 sol 0.737
-            # (near sim mean 0.715). Silhouette IoU 0.830, size ratio 0.97.
-            "run": 2,
+            # tau_M re-run (Dec 2026): run 0, combined silhouette/solidity rank
+            # 1/10 against exp sample_2 g8 (IoU 0.84).
+            "run": 0,
             "snapshot_mcs": 21600,
             # Optional override. If None, path is auto-built from run/mcs.
             "snapshot_file": None,
-            "view": {"azimuth": 90, "elevation": 20, "roll": 180, "flip_vertical": True},
+            "view": {"azimuth": 60, "elevation": -40, "roll": 0, "flip_vertical": False},
         },
     },
     "dextran_1": {
@@ -123,14 +122,12 @@ FIGURE3_IMAGE_SELECTION = {
             "view": {"camera_position": "yz", "zoom": 1.4},
         },
         "sim": {
-            # Fig. 7v2: sample_3 g5 sol 0.674 + run 4 sol 0.596 (sim mean 0.605).
-            # IoU 0.798 at nearly identical apparent size (Sratio 1.00). Chosen
-            # over the slightly higher-IoU run 3 (0.816) because that view made
-            # the simulation look ~10% larger.
-            "run": 4,
+            # tau_M re-run (Dec 2026): run 0, combined rank 1/10 against exp
+            # sample_3 g5 (IoU 0.79).
+            "run": 0,
             "snapshot_mcs": 21600,
             "snapshot_file": None,
-            "view": {"azimuth": 60, "elevation": 20, "roll": 0, "flip_vertical": False},
+            "view": {"azimuth": 0, "elevation": -40, "roll": 180, "flip_vertical": True},
         },
     },
     "dextran_2": {
@@ -143,15 +140,12 @@ FIGURE3_IMAGE_SELECTION = {
             "view": {"camera_position": "yz", "zoom": 1.4},
         },
         "sim": {
-            # Fig. 7v2: sample_7 g2 sol 0.219 (exp mean 0.214), mid-size open
-            # C/ring cluster, + run 8 sol 0.194 (typical). Camera refined for an
-            # open, non-chain arrangement of readable rods (IoU 0.394, Sratio
-            # 0.96). Higher-IoU run 6 (0.416) looked like a compact diagonal
-            # pile and undersold the experimental ring morphology.
-            "run": 8,
+            # tau_M re-run (Dec 2026): run 4, chosen visually against exp
+            # sample_7 g2 (open C/ring cluster); shown left-right mirrored.
+            "run": 4,
             "snapshot_mcs": 21600,
             "snapshot_file": None,
-            "view": {"azimuth": 120, "elevation": 10, "roll": 0, "flip_vertical": True},
+            "view": {"azimuth": 240, "elevation": 20, "roll": 0, "flip_vertical": False, "flip_horizontal": True},
         },
     },
 }
@@ -402,6 +396,10 @@ def _screenshot_plotter(plotter, view: dict):
         # Strict top-bottom image flip. This is a mirror (changes chirality);
         # a camera roll of 180° would also swap left and right.
         img = np.ascontiguousarray(img[::-1].copy())
+    if view.get("flip_horizontal"):
+        # Strict left-right image flip of the rendered 3D panel only (mirror);
+        # scale bars and labels are drawn afterwards by matplotlib, so they are unaffected.
+        img = np.ascontiguousarray(img[:, ::-1].copy())
     return img
 
 
