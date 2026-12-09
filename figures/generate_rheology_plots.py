@@ -206,13 +206,13 @@ def plot2_zener_parameters_double_y(ax: plt.Axes | None = None) -> tuple[plt.Axe
         linewidth=1.5,
         markersize=4,
         capsize=3,
-        label=r"$\eta$",
+        label=r"$\eta_{\rm trans}$",
     )
 
     ax.set_title("")
     ax.set_xlabel("Dextran concentration (wt%)")
     ax.set_ylabel(r"Shear Modulus $G_{\rm perm}$, $G_{\rm trans}$ (Pa)", color="#4C78A8")
-    ax2.set_ylabel(r"Viscosity $\eta$ (Pa$\cdot$s)", color="#F58518")
+    ax2.set_ylabel(r"Viscosity $\eta_{\rm trans}$ (Pa$\cdot$s)", color="#F58518")
     ax.tick_params(axis="y", labelcolor="#4C78A8")
     ax2.tick_params(axis="y", labelcolor="#F58518")
     ax.set_xticks(x)

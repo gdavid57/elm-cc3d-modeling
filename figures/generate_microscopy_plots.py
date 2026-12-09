@@ -155,7 +155,7 @@ def plot_microscopy_mosaic(start_label='A'):
         alpha=0.6,
     )
     ax_scatter.set_title("")
-    ax_scatter.set_xlabel(r"Volume ($\mu m^3$)")
+    ax_scatter.set_xlabel(r"Bright volume ($\mu m^3$)")
     ax_scatter.set_ylabel("Solidity")
     format_dextran_legend(ax_scatter)
     add_panel_label(ax_scatter, chr(ord('E') + offset))
@@ -298,7 +298,7 @@ def plot_microscopy_mosaic(start_label='A'):
         median.set_linewidth(1.2)
     ax_aspect.set_title("")
     ax_aspect.set_xlabel("Dextran concentration (wt%)")
-    ax_aspect.set_ylabel("Cell aspect ratio")
+    ax_aspect.set_ylabel("Estimated cell aspect ratio")
     add_panel_label(ax_aspect, chr(ord('J') + offset))
 
     # Update summary
@@ -346,6 +346,33 @@ def _draw_confidence_ellipse(x, y, ax, n_std = 1.5, **kwargs):
     return ellipse
 
 
+# Pixel size of the processed confocal stacks shown in Figure 3B-D.
+# Same value as analysis/calculate_cell_metrics.RESOLUTIONS (X/Y = 0.11 µm).
+# The TIFF tags do not store a usable resolution (XResolution = (1, 1), unit NONE).
+MICROSCOPY_XY_UM_PER_PIXEL = 0.11
+
+
+def add_image_scalebar(ax, length_um: float = 20.0, um_per_pixel: float = MICROSCOPY_XY_UM_PER_PIXEL,
+                       color: str = "white") -> None:
+    """Draw a scale bar with its length label in the lower-right corner of an image axes.
+
+    Coordinates are image pixels (imshow default extent). Style follows the Figure 7
+    scale bars (_draw_shared_scalebar): a plain horizontal line with the length above it.
+    """
+    img = ax.images[0]
+    nrows, ncols = img.get_array().shape[:2]
+    length_px = float(length_um) / float(um_per_pixel)
+    margin_x = 0.05 * ncols
+    margin_y = 0.05 * nrows
+    x1 = ncols - 0.5 - margin_x
+    x0 = x1 - length_px
+    y = nrows - 0.5 - margin_y
+    ax.plot([x0, x1], [y, y], color=color, linewidth=3.0, solid_capstyle="butt", zorder=5)
+    label = f"{int(length_um)} µm" if float(length_um).is_integer() else f"{length_um:g} µm"
+    ax.text(0.5 * (x0 + x1), y - 0.015 * nrows, label, color=color, ha="center", va="bottom",
+            fontsize=12, zorder=5)
+
+
 def build_figure3_DABC() -> None:
     """New Figure 3: 2 rows × 2 cols — (A) CNR, (B) 0% image, (C) 1% image, (D) 2% image."""
     set_microscopy_style()
@@ -384,6 +411,7 @@ def build_figure3_DABC() -> None:
             mip = np.max(data, axis=0)
             vmax = np.percentile(mip, 99.9)
             ax.imshow(mip, cmap='magma', vmax=vmax)
+            add_image_scalebar(ax, length_um=20.0)
         else:
             ax.text(0.5, 0.5, f"Image not found\n{s_name}", ha='center', va='center')
         ax.set_title(f"{dex} wt% dextran", pad=10)
@@ -416,7 +444,7 @@ def build_figure4_IJ() -> None:
     )
     ax_a.set_title("")
     ax_a.set_xlabel("Time (min)")
-    ax_a.set_ylabel(r"Cell volume ($\mu m^3$)")
+    ax_a.set_ylabel(r"Apparent cell volume ($\mu m^3$)")
     format_dextran_legend(ax_a)
     add_panel_label(ax_a, "A")
 
@@ -458,7 +486,7 @@ def build_figure4_IJ() -> None:
         median.set_linewidth(1.2)
     ax_c.set_title("")
     ax_c.set_xlabel("Dextran concentration (wt%)")
-    ax_c.set_ylabel("Cell aspect ratio")
+    ax_c.set_ylabel("Estimated cell aspect ratio")
     add_panel_label(ax_c, "C")
 
     plt.tight_layout()
@@ -496,7 +524,7 @@ def build_figure5_FGH() -> None:
             zorder=2,
         )
     ax_a.set_title("")
-    ax_a.set_xlabel(r"Volume ($\mu m^3$)")
+    ax_a.set_xlabel(r"Bright volume ($\mu m^3$)")
     ax_a.set_ylabel("Solidity")
     format_dextran_legend(ax_a, frameon=True)
     add_panel_label(ax_a, "A")
