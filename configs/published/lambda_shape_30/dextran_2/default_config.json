@@ -18,7 +18,7 @@
     "gel_lambda_perm": 3418,
     "gel_lambda_trans": 5860,
     "zener_reference_volume": 60000000.0,
-    "zener_tau_ret": 625.0
+    "zener_tau_ret": 230.2489760724294
   },
   "initial_layout_params": {
     "frequency": 1,
