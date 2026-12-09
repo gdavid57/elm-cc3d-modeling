@@ -34,7 +34,10 @@ CompuCell3D 4.6.0.1 with two custom C++ plugins:
 Time mapping: 1 MCS = 1 s. The published simulations last 22 200 MCS
 (snapshots every 1 800 MCS) and are repeated 10 times with different random
 seeds. Shared parameters are $\lambda_{\mathrm{shape}} = 30$ and a thrust of
-$10^{-12}$ N (1 pN). Condition-specific values are:
+$10^{-12}$ N (1 pN). The relaxation time of the transient branch is the
+Maxwell time $\tau_M = \eta_{\mathrm{trans}}/G_{\mathrm{trans}}$ = 186.6 / 200.8 /
+230.2 s for 0 / 1 / 2 wt% dextran (config key `zener_tau_ret`, see
+`configs/README.md`). Condition-specific values are:
 
 | Dextran | omega | L (voxels) | V_ref (voxels) | lattice |
 |---------|-------|------------|----------------|---------|
