@@ -985,7 +985,7 @@ def _build_figure3_mosaic() -> None:
     plt.close(fig)
 
 
-def _build_figure6_mosaic() -> None:
+def _build_figure6_mosaic(common_scale: bool = True) -> None:
     """Build Figure 7: experimental and simulation 3D snapshots (2 rows × 3 cols).
 
     Row 0 (A) : Experimental instance segmentation snapshots.
@@ -994,7 +994,12 @@ def _build_figure6_mosaic() -> None:
     Each column uses a shared orthographic scale (same µm/pixel for A and B)
     and one scale bar, drawn in the gap between the two panels. Zoom in
     FIGURE3_IMAGE_SELECTION is ignored here; camera angles and flip_vertical
-    are preserved. Columns may use different scales.
+    are preserved.
+
+    common_scale=True (default): one single orthographic scale (the global
+    maximum extent over the six panels) is used for all three columns, in both
+    rows A and B, and a single 5 µm scale bar is drawn under the first column.
+    common_scale=False: each column keeps its own scale (one bar per column).
     """
     keys = ["dextran_0", "dextran_1", "dextran_2"]
 
@@ -1023,6 +1028,31 @@ def _build_figure6_mosaic() -> None:
     axes_sim: list[plt.Axes] = []
     column_meta: dict[str, dict] = {}
 
+    # --- Pass 1: measure the half-height (µm) each panel needs ---
+    needed: dict[str, tuple] = {}
+    for key in keys:
+        item           = FIGURE3_IMAGE_SELECTION.get(key, {})
+        _exp_path      = _experimental_instance_path(key, item)
+        _sim_path      = _simulation_snapshot_path(key, item)
+        _exp_view      = item.get("exp", {}).get("view", {})
+        _exp_label     = int(item.get("exp", {}).get("instance_label", 1))
+        _sim_view      = item.get("sim", {}).get("view", {})
+        _voxel_um      = _sim_voxel_um(key)
+        _exp_mask = _extract_instance_mask_and_crop(_exp_path, _exp_label) if _exp_path is not None else None
+        _S_exp = (
+            _measure_exp_parallel_scale(_exp_mask, _exp_view, EXP_WRAP_SPACING_UM)
+            if _exp_mask is not None else None
+        )
+        _S_sim = (
+            _measure_sim_parallel_scale(_sim_path, _sim_view, _voxel_um)
+            if _sim_path is not None else None
+        )
+        needed[key] = (_exp_mask, _S_exp, _S_sim)
+    S_global = max(
+        S for (_m, se, ss) in needed.values() for S in (se, ss) if S is not None and S > 0
+    )
+
+    # --- Pass 2: render ---
     for col, key in enumerate(keys):
         item           = FIGURE3_IMAGE_SELECTION.get(key, {})
         label          = item.get("label", key.replace("dextran_", "") + " wt% dextran")
@@ -1038,20 +1068,12 @@ def _build_figure6_mosaic() -> None:
         axes_exp.append(ax_exp)
         axes_sim.append(ax_sim)
 
-        exp_mask = None
-        if exp_path is not None:
-            exp_mask = _extract_instance_mask_and_crop(exp_path, exp_inst_label)
+        exp_mask, S_exp, S_sim = needed[key]
 
-        S_exp = (
-            _measure_exp_parallel_scale(exp_mask, exp_view, EXP_WRAP_SPACING_UM)
-            if exp_mask is not None else None
-        )
-        S_sim = (
-            _measure_sim_parallel_scale(sim_path, sim_view, voxel_um)
-            if sim_path is not None else None
-        )
         candidates = [S for S in (S_exp, S_sim) if S is not None and S > 0]
         S = max(candidates) if candidates else 1.0
+        if common_scale:
+            S = S_global
 
         exp_img = None
         if exp_mask is not None:
@@ -1096,6 +1118,7 @@ def _build_figure6_mosaic() -> None:
             "fov_height_um": 2.0 * float(S),
             "bar_um": float(bar_um),
             "sim_voxel_um": float(voxel_um),
+            "common_scale": bool(common_scale),
             "exp_voxel_xy_um": EXP_VOXEL_XY_UM,
             "exp_voxel_z_um": EXP_VOXEL_Z_UM,
         }
@@ -1119,7 +1142,9 @@ def _build_figure6_mosaic() -> None:
                 spine.set_visible(False)
 
     fig.canvas.draw()
-    for col, key in enumerate(keys):
+    bar_cols = [0] if common_scale else list(range(len(keys)))
+    for col in bar_cols:
+        key = keys[col]
         meta = column_meta[key]
         if axes_exp[col].images and axes_sim[col].images:
             _draw_shared_scalebar(
@@ -1231,7 +1256,7 @@ def _require_figure7_inputs() -> None:
         _missing_data_error("Figure 7", missing)
 
 
-def build_simulation_figure(which: str = "all") -> None:
+def build_simulation_figure(which: str = "all", common_scale: bool = True) -> None:
     _set_pub_style()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     errors: list[str] = []
@@ -1251,7 +1276,7 @@ def build_simulation_figure(which: str = "all") -> None:
                 raise
             errors.append(str(exc))
         else:
-            _build_figure6_mosaic()
+            _build_figure6_mosaic(common_scale=common_scale)
             print(f"[OK] Figure7 written to: {OUT_DIR}")
 
     if errors:
@@ -1267,5 +1292,19 @@ if __name__ == "__main__":
         default="all",
         help="Build only Figure 7, only Figure 8, or both (default: both, Figure 8 first).",
     )
+    parser.add_argument(
+        "--per-column-scale",
+        action="store_true",
+        help="Figure 7: use a separate scale for each dextran column (old behaviour). "
+             "By default one common scale (global max extent) is used for all panels.",
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="Write the figures here instead of figures/output/simulations.",
+    )
     args = parser.parse_args()
-    build_simulation_figure(args.only)
+    if args.out_dir is not None:
+        globals()["OUT_DIR"] = args.out_dir.resolve()
+    build_simulation_figure(args.only, common_scale=not args.per_column_scale)

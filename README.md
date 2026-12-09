@@ -181,6 +181,8 @@ gitignored). Scripts create the following subfolders:
 | Figures S2D, S3D, S4D (simulated 3D renders) | `python figures/generate_simulation_sm_plots.py configs/published/lambda_shape_30/dextran_N/default_config.json` | official snapshots in `data/derived/simulations/dextran_N/run_*/` (FigShare) | `figures/output/si/dextran_N/final_3d_renders_combined.pdf` |
 | Figures S2E, S3E, S4E (per-run solidity) and S2F, S3F, S4F (per-run distances) | same, with `--no-3d` if snapshots are not available | aggregated CSVs in `data/derived/simulations/dextran_N/` (in git) | `figures/output/si/dextran_N/solidity_per_run.pdf` and `distance_distribution_per_run.pdf` |
 
+Figure 7 uses one common scale for all three dextran columns, in both the experimental row (A) and the simulation row (B), with a single 5 µm scale bar. The former per-column scales can be restored with `--per-column-scale`.
+
 Running `python figures/generate_microscopy_plots.py` without arguments builds
 Figures 4 and 5 first (derived data only), then Figure 3. If the raw images
 are missing, Figures 4 and 5 are still written and the script exits with a
