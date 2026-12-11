@@ -16,7 +16,11 @@ This repository contains the simulation code, the custom CC3D 4.6 plugins,
 the published configs, analysis and figure scripts, and the small derived
 tables needed to rerun the model and the quantitative plots. Raw microscopy
 images, raw rheology curves, and full simulation snapshots are not included
-here; they will be deposited on **FigShare, DOI to come**.
+here. They are available from a
+[Google Drive folder](https://drive.google.com/drive/folders/1uVw_Hlt-wE9pG9PMwp_hWaPqfem6Oe6w?usp=sharing) (three zip archives, each with its README and
+file list). FigShare, where the data will be deposited with a DOI, is
+currently under maintenance; the Drive folder is a temporary mirror until
+the FigShare record is online.
 
 ## Model in brief
 
@@ -204,8 +208,12 @@ The microscopy metric scripts under `analysis/` likewise read
 - **This repository:** derived microscopy metrics, rheology fit tables, and
   aggregated official simulation CSVs (except the large
   `approximation_time_series_all.csv` files).
-- **FigShare, DOI to come:** raw confocal images, raw rheology CSVs, and
-  the published simulation outputs.
+- **[Google Drive folder](https://drive.google.com/drive/folders/1uVw_Hlt-wE9pG9PMwp_hWaPqfem6Oe6w?usp=sharing):** raw confocal images, raw rheology CSVs,
+  and the published simulation outputs (`microscopy_raw`, `rheology_raw`,
+  `simulations_published`). This is a temporary mirror while FigShare is
+  under maintenance; the archives will be deposited on FigShare with a DOI
+  as soon as it is back online. References to "FigShare" below refer to
+  these same archives.
 
 See `data/raw/README.md` for the unpack layout.
 
